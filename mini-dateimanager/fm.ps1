@@ -197,6 +197,39 @@ function Ziel-Pruefen($quelle, $ziel) {
     return $true
 }
 
+# Ordner ganz oder gar nicht verschieben. Move-Item auf einen Ordner ist unter Windows PowerShell 5.1 NICHT
+# atomar: ist darin eine Datei offen, wirft es, hat aber einen Teil schon verschoben (gemessen 25.11.2026:
+# 50 von 100 Dateien). [IO.Directory]::Move ist ein Umbenennen und scheitert dann ganz - geht aber nur auf
+# demselben Volume. Auf ein anderes Laufwerk: kopieren, Kopie pruefen (Pfade und Groessen), Quelle erst
+# atomar beiseitelegen, dann loeschen. Scheitert die Kopie, wird nur sie entfernt; die Quelle bleibt.
+function Verschiebe-Ordner([string]$von, [string]$nach) {
+    if (Test-Path -LiteralPath $nach) { throw "Zielordner existiert bereits (Verschieben nur nach Loeschen)." }
+    $von = [IO.Path]::GetFullPath($von).TrimEnd('\'); $nach = [IO.Path]::GetFullPath($nach).TrimEnd('\')
+    if ([IO.Path]::GetPathRoot($von) -ieq [IO.Path]::GetPathRoot($nach)) {
+        try { [IO.Directory]::Move($von, $nach); return }
+        catch {
+            $ex = $_.Exception; if ($ex.InnerException) { $ex = $ex.InnerException }
+            if (($ex.HResult -band 0xFFFF) -ne 17) { throw $ex }   # 17 = ERROR_NOT_SAME_DEVICE (Mountpunkt): wie anderes Laufwerk
+        }
+    }
+    $liste = { param($w) @(Get-ChildItem -LiteralPath $w -Recurse -Force -File | ForEach-Object { $_.FullName.Substring($w.Length) + "|" + $_.Length } | Sort-Object) -join "`n" }
+    try {
+        $soll = & $liste $von
+        Copy-Item -LiteralPath $von -Destination $nach -Recurse -Force -ErrorAction Stop
+        if ((& $liste $nach) -cne $soll) { throw "Kopie weicht von der Quelle ab." }
+    } catch {
+        $grund = $_.Exception.Message
+        Remove-Item -LiteralPath $nach -Recurse -Force -ErrorAction SilentlyContinue
+        $rest = if (Test-Path -LiteralPath $nach) { " Rest der Kopie liegt in $nach." } else { "" }
+        throw "Kopie gescheitert, Quelle unveraendert: $grund$rest"
+    }
+    $weg = $von + ".fm-weg-" + (Get-Date -Format "yyyyMMddHHmmss")
+    try { [IO.Directory]::Move($von, $weg) }
+    catch { throw "Kopiert, aber die Quelle ist gesperrt und blieb vollstaendig liegen: $von" }
+    Remove-Item -LiteralPath $weg -Recurse -Force -ErrorAction SilentlyContinue
+    if (Test-Path -LiteralPath $weg) { throw "Kopiert; Rest der Quelle liegt noch in $weg." }
+}
+
 function Kopiere-Oder-Verschiebe([bool]$verschieben) {
     $q = Dieses; $z = Anderes
     if (-not (Ziel-Pruefen $q $z)) { return }
@@ -219,7 +252,8 @@ function Kopiere-Oder-Verschiebe([bool]$verschieben) {
         try {
             if ($verschieben) {
                 if ($vorhanden -and $i.Dir) { throw "Zielordner existiert bereits (Verschieben nur nach Loeschen)." }
-                Move-Item -LiteralPath $i.Voll -Destination $ziel -Force -ErrorAction Stop
+                if ($i.Dir) { Verschiebe-Ordner $i.Voll $ziel }
+                else { Move-Item -LiteralPath $i.Voll -Destination $ziel -Force -ErrorAction Stop }   # Datei, kein Ordner
             } elseif ($i.Dir -and $vorhanden) {
                 Copy-Item -Path (Join-Path $i.Voll "*") -Destination $ziel -Recurse -Force -ErrorAction Stop
             } else {

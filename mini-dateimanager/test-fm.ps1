@@ -42,6 +42,21 @@ try {
     Neu-Baum; Fahre @("DownArrow", "DownArrow", "F6")
     Prüfe "Verschieben: weg links, da rechts" ((-not (Test-Path "$wurzel\a\drei.log")) -and (Test-Path "$wurzel\b\drei.log"))
 
+    # 5b Ordner verschieben mit offener Datei darin: ganz oder gar nicht. Move-Item hat unter PS 5.1 dabei
+    #    schon einen Teil verschoben. Ein cwd im Ordner findet das NICHT - es braucht eine offene Datei.
+    Neu-Baum; 0..99 | ForEach-Object { Set-Content -LiteralPath ("$wurzel\a\unter\f{0:D3}.txt" -f $_) "x" }
+    $fs = [IO.File]::Open("$wurzel\a\unter\f050.txt", "Open", "Read", "Read")
+    try { Fahre @("DownArrow", "F6") } finally { $fs.Dispose() }
+    Prüfe "Ordner mit offener Datei: links vollstaendig" (@(Get-ChildItem -LiteralPath "$wurzel\a\unter" -File).Count -eq 101)
+    Prüfe "Ordner mit offener Datei: rechts kein halber Ordner" (-not (Test-Path -LiteralPath "$wurzel\b\unter"))
+    if ($PSVersionTable.PSVersion.Major -eq 5) {
+        # Gegenprobe: derselbe Aufbau mit Move-Item muss hier einen halben Zustand erzeugen, sonst ist 5b nicht trennscharf
+        $fs = [IO.File]::Open("$wurzel\a\unter\f050.txt", "Open", "Read", "Read")
+        try { Move-Item -LiteralPath "$wurzel\a\unter" -Destination "$wurzel\b\unter" -ErrorAction Stop } catch { } finally { $fs.Dispose() }   # Gegenprobe
+        $teil = @(Get-ChildItem -LiteralPath "$wurzel\b\unter" -File -ErrorAction SilentlyContinue).Count
+        Prüfe "Gegenprobe: Move-Item verschiebt hier nur einen Teil ($teil von 101)" ($teil -gt 0 -and $teil -lt 101)
+    }
+
     # 6 Alles markieren (A) und verschieben
     Neu-Baum; Fahre @("A", "F6", "J")
     Prüfe "Alles verschieben: links nur noch leer" (@(Get-ChildItem "$wurzel\a").Count -eq 0)
