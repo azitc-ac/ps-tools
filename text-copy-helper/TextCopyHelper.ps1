@@ -473,8 +473,8 @@ function Convert-RichBoxToHtmlFragment {
 
 # ========== WinForms-UI ==========
 # Layout ausschließlich über Dock/AutoSize — keine absoluten Pixelpositionen.
-# Dadurch kann kein Steuerelement breiter werden als der Client-Bereich
-# (Ursache der horizontalen Scrollbalken in v7).
+# Dadurch kann kein Steuerelement breiter werden als der Client-Bereich,
+# und es entstehen keine horizontalen Scrollbalken.
 $MIN_LINES      = 4      # so viele Zeilen gibt es mindestens (leeres Clipboard → leere Zeilen)
 $MAX_LINES      = 200    # mehr Zeilen nur in der Vorschau (Startzeit, Fenster-Handles)
 $MAX_HEIGHT_PCT = 0.6    # Starthöhe höchstens 60 % des Bildschirm-Arbeitsbereichs

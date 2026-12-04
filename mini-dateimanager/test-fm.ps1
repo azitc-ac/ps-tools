@@ -42,8 +42,8 @@ try {
     Neu-Baum; Fahre @("DownArrow", "DownArrow", "F6")
     Prüfe "Verschieben: weg links, da rechts" ((-not (Test-Path "$wurzel\a\drei.log")) -and (Test-Path "$wurzel\b\drei.log"))
 
-    # 5b Ordner verschieben mit offener Datei darin: ganz oder gar nicht. Move-Item hat unter PS 5.1 dabei
-    #    schon einen Teil verschoben. Ein cwd im Ordner findet das NICHT - es braucht eine offene Datei.
+    # 5b Ordner verschieben mit offener Datei darin: ganz oder gar nicht. Move-Item verschiebt unter PS 5.1 dabei
+    #    nur einen Teil. Ein cwd im Ordner loest das nicht aus - es braucht eine offene Datei.
     Neu-Baum; 0..99 | ForEach-Object { Set-Content -LiteralPath ("$wurzel\a\unter\f{0:D3}.txt" -f $_) "x" }
     $fs = [IO.File]::Open("$wurzel\a\unter\f050.txt", "Open", "Read", "Read")
     try { Fahre @("DownArrow", "F6") } finally { $fs.Dispose() }

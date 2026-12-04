@@ -198,8 +198,7 @@ function Ziel-Pruefen($quelle, $ziel) {
 }
 
 # Ordner ganz oder gar nicht verschieben. Move-Item auf einen Ordner ist unter Windows PowerShell 5.1 NICHT
-# atomar: ist darin eine Datei offen, wirft es, hat aber einen Teil schon verschoben (gemessen 25.11.2026:
-# 50 von 100 Dateien). [IO.Directory]::Move ist ein Umbenennen und scheitert dann ganz - geht aber nur auf
+# atomar: ist darin eine Datei offen, wirft es, hat aber einen Teil schon verschoben. [IO.Directory]::Move ist ein Umbenennen und scheitert dann ganz - geht aber nur auf
 # demselben Volume. Auf ein anderes Laufwerk: kopieren, Kopie pruefen (Pfade und Groessen), Quelle erst
 # atomar beiseitelegen, dann loeschen. Scheitert die Kopie, wird nur sie entfernt; die Quelle bleibt.
 function Verschiebe-Ordner([string]$von, [string]$nach) {
