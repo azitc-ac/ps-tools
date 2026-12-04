@@ -2,7 +2,7 @@
 
 > Befehle auf dieser Seite im Ordner `text-copy-helper` ausführen.
 
-Version 8.1 (Nachfolger von `TextCopyHelper-v7.ps1`). Liest beim Start das Clipboard und zeigt jede Zeile in einem eigenen Feld mit
+Version 8.1. Liest beim Start das Clipboard und zeigt jede Zeile in einem eigenen Feld mit
 **Copy**-Knopf – praktisch, um Benutzername, Kennwort, Pfade o. Ä. einzeln in
 Anwendungen zu übertragen.
 

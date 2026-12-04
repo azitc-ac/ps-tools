@@ -1,14 +1,11 @@
 # Test: TextCopyHelper in einer VMware-Konsole
 
-> **Befund (30.09.2026): Mit VMware Workstation funktioniert dieser Test nicht.**
-> Workstation 26H1u1 verwirft Tastendrücke, die ein Programm einspeist
+> **Hinweis: Mit VMware Workstation funktioniert dieser Test nicht.**
+> Workstation (ab 26H1u1) verwirft Tastendrücke, die ein Programm einspeist
 > (`SendInput`), vollständig, auch wenn die Konsole die Eingabe übernommen
-> hat. Echte Tastendrücke kommen an. Gemessen im Windows 365 Cloud PC (drei
-> Durchläufe, zwei Eingabemethoden) und auf einem physischen x64-Surface
-> (`grabbed-typing-test.cmd`: 22 Zeichen gesendet, 0 angekommen).
-> VMRC verhält sich anders: Dort funktioniert TextCopyHelper im Alltag.
-> Das Prüfskript im Gast (`iso/check.sh`) bleibt nutzbar, z. B. mit VMRC
-> gegen einen ESXi.
+> hat. Echte Tastendrücke kommen an. VMRC verhält sich anders: Dort
+> funktioniert TextCopyHelper. Das Prüfskript im Gast (`iso/check.sh`) bleibt
+> nutzbar, z. B. mit VMRC gegen einen ESXi.
 
 Prüft, ob „Paste clipboard as keyboard input“ in einer VMware-Konsole Zeichen
 für Zeichen korrekt ankommt – vor allem Shift- und AltGr-Zeichen wie
@@ -23,9 +20,8 @@ Passwort. Ein Skript vergleicht sie mit einem Muster von der Prüf-CD und meldet
 - **VMware Workstation Pro**, kostenlos über das Broadcom Support Portal
 - **nicht in einer RDP- oder Windows-365-Sitzung testen**: Dort verwirft
   Workstation eingespeiste Tastendrücke vollständig. Echte Tasten kommen an,
-  Tastendrücke aus Programmen nicht. Festgestellt am 29.09.2026 in einem
-  Windows 365 Cloud PC mit Workstation 26H1u1 im Host VBS Mode, mit zwei
-  verschiedenen Eingabemethoden.
+  Tastendrücke aus Programmen nicht (betrifft z. B. Workstation 26H1u1 im
+  Host VBS Mode).
 
 ## Test-VM anlegen
 
